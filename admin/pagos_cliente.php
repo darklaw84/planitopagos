@@ -60,4 +60,4 @@ $clientes = $pdo->query("SELECT id,nombre,email,stripe_customer_id FROM usuarios
   </div>
 </div>
 <?php include '../includes/footer.php'; ?>
-<script src="../assets/js/admin_pagos_cliente.js"></script>
+<script src="../assets/js/admin_pagos_cliente.js?v=<?php echo @filemtime(__DIR__ . '/../assets/js/admin_pagos_cliente.js'); ?>"></script>

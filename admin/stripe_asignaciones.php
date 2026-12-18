@@ -40,5 +40,5 @@ include '../includes/sidebar_admin.php';
     <div class="table-responsive"><table class="table table-hover" id="tablaPagosSueltos"><thead><tr><th>Fecha</th><th>Customer</th><th>Importe</th><th>Estado</th><th>Referencia</th><th>Cliente</th></tr></thead><tbody id="tbodyPagosSueltos"></tbody></table></div>
   </div>
 </div>
-<script src="../assets/js/admin_stripe_asignaciones.js?v=20260917-2"></script>
+<script src="../assets/js/admin_stripe_asignaciones.js?v=<?php echo @filemtime(__DIR__ . '/../assets/js/admin_stripe_asignaciones.js'); ?>"></script>
 <?php include '../includes/footer.php'; ?>

@@ -53,6 +53,6 @@ $page_title = $page_title ?? APP_NAME;
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 
     <!-- CSS Propio -->
-    <link rel="stylesheet" href="<?php echo $base_path; ?>assets/css/styles.css">
+    <link rel="stylesheet" href="<?php echo $base_path; ?>assets/css/styles.css?v=<?php echo @filemtime(__DIR__ . '/../assets/css/styles.css'); ?>">
 </head>
 <body>

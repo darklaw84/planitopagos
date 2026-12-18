@@ -381,6 +381,15 @@ class StripeHelper {
     // LECTURA DE CAMPOS (compatible con API antigua y 2025-03-31.basil+)
     // =================================================================
 
+    /**
+     * '' → null. Se usa para pasar a SQL `COALESCE(?, columna)` en vez de `NULLIF(?, '')`:
+     * comparar en SQL un parámetro con un texto fijo falla en servidores con colaciones
+     * mezcladas (utf8mb4_general_ci / utf8mb4_unicode_ci), como el de producción.
+     */
+    public static function nuloSiVacio($v) {
+        return ($v === null || $v === '') ? null : $v;
+    }
+
     /** Devuelve el ID tanto si el campo viene como texto como si viene expandido. */
     public static function idDe($v) {
         if (is_array($v)) return (string)($v['id'] ?? '');
@@ -645,15 +654,18 @@ class StripeHelper {
         $local = self::localizarSuscripcionLocal($subId, $meta, $priceId, $customerId);
 
         if ($local) {
+            // Nota: nada de comparar en SQL un parámetro con un texto fijo (NULLIF(?,''), ? = '...'):
+            // en servidores con colaciones mezcladas da "Illegal mix of collations". Se resuelve en PHP.
             $pdo->prepare("UPDATE suscripciones SET
                                stripe_subscription_id = ?,
-                               stripe_customer_id = COALESCE(NULLIF(?,''), stripe_customer_id),
+                               stripe_customer_id = COALESCE(?, stripe_customer_id),
                                estado = ?,
                                fecha_inicio = COALESCE(?, fecha_inicio),
                                fecha_proximo_pago = ?,
-                               fecha_cancelacion = CASE WHEN ? = 'cancelada' THEN COALESCE(fecha_cancelacion, NOW()) ELSE fecha_cancelacion END
+                               fecha_cancelacion = CASE WHEN ? = 1 THEN COALESCE(fecha_cancelacion, NOW()) ELSE fecha_cancelacion END
                            WHERE id = ?")
-                ->execute([$subId, $customerId, $estado, $inicio, $proximo, $estado, $local['id']]);
+                ->execute([$subId, self::nuloSiVacio($customerId), $estado, $inicio, $proximo,
+                           $estado === 'cancelada' ? 1 : 0, $local['id']]);
 
             if ($local['cliente_id'] === null) {
                 $cli = self::clienteIdPorCustomer($customerId) ?: self::clienteExiste($meta['cliente_id'] ?? 0);
@@ -769,21 +781,23 @@ class StripeHelper {
             $pdo->prepare("UPDATE pagos SET
                     suscripcion_id = COALESCE(?, suscripcion_id),
                     cliente_id = COALESCE(?, cliente_id),
-                    stripe_customer_id = COALESCE(NULLIF(?,''), stripe_customer_id),
+                    stripe_customer_id = COALESCE(?, stripe_customer_id),
                     stripe_invoice_id = ?,
-                    stripe_payment_intent_id = COALESCE(NULLIF(?,''), stripe_payment_intent_id),
-                    stripe_charge_id = COALESCE(NULLIF(?,''), stripe_charge_id),
-                    numero_factura = COALESCE(NULLIF(numero_factura,''), NULLIF(?,'')),
+                    stripe_payment_intent_id = COALESCE(?, stripe_payment_intent_id),
+                    stripe_charge_id = COALESCE(?, stripe_charge_id),
+                    numero_factura = COALESCE(NULLIF(numero_factura,''), ?),
                     monto = ?, moneda = ?,
                     estado = CASE WHEN estado = 'reembolsado' THEN estado ELSE ? END,
                     fecha_pago = ?,
                     fecha_vencimiento = COALESCE(?, fecha_vencimiento),
-                    hosted_invoice_url = COALESCE(NULLIF(?,''), hosted_invoice_url),
-                    invoice_pdf_url = COALESCE(NULLIF(?,''), invoice_pdf_url),
+                    hosted_invoice_url = COALESCE(?, hosted_invoice_url),
+                    invoice_pdf_url = COALESCE(?, invoice_pdf_url),
                     descripcion = CASE WHEN descripcion IS NULL OR descripcion IN ('','Pago Stripe','Cobro Stripe') THEN ? ELSE descripcion END
                 WHERE id = ?")
-                ->execute([$suscripcionId, $clienteId, $customerId, $invoiceId, $piId, $chargeId, $numero,
-                           $monto, $moneda, $estado, $fechaPago, $fechaVenc, $hosted, $pdf, $descripcion, $row['id']]);
+                ->execute([$suscripcionId, $clienteId, self::nuloSiVacio($customerId), $invoiceId,
+                           self::nuloSiVacio($piId), self::nuloSiVacio($chargeId), self::nuloSiVacio($numero),
+                           $monto, $moneda, $estado, $fechaPago, $fechaVenc,
+                           self::nuloSiVacio($hosted), self::nuloSiVacio($pdf), $descripcion, $row['id']]);
             $pagoId = (int)$row['id'];
         } else {
             $pdo->prepare("INSERT INTO pagos
@@ -843,13 +857,13 @@ class StripeHelper {
         $moneda      = strtoupper($pi['currency'] ?? 'EUR');
 
         if ($row) {
-            $pdo->prepare("UPDATE pagos SET cliente_id=COALESCE(?,cliente_id), stripe_customer_id=COALESCE(NULLIF(?,''),stripe_customer_id),
+            $pdo->prepare("UPDATE pagos SET cliente_id=COALESCE(?,cliente_id), stripe_customer_id=COALESCE(?,stripe_customer_id),
                                stripe_charge_id=COALESCE(NULLIF(stripe_charge_id,''),?), monto=?, moneda=?,
                                estado=CASE WHEN estado='reembolsado' THEN estado ELSE ? END,
                                fecha_pago=COALESCE(fecha_pago,?),
                                descripcion=CASE WHEN descripcion IS NULL OR descripcion='' OR descripcion='Pago Stripe' THEN ? ELSE descripcion END
                            WHERE id=?")
-                ->execute([$clienteId, $customerId, $charge ?: null, $monto, $moneda, $estado, $fechaPago, $descripcion, $row['id']]);
+                ->execute([$clienteId, self::nuloSiVacio($customerId), $charge ?: null, $monto, $moneda, $estado, $fechaPago, $descripcion, $row['id']]);
             return 1;
         }
         $pdo->prepare("INSERT INTO pagos (suscripcion_id,cliente_id,stripe_customer_id,stripe_invoice_id,stripe_payment_intent_id,stripe_charge_id,numero_factura,monto,moneda,estado,fecha_pago,fecha_vencimiento,hosted_invoice_url,invoice_pdf_url,descripcion)
@@ -874,9 +888,9 @@ class StripeHelper {
         $desc   = trim((string)($ch['description'] ?? '')) ?: 'Cobro Stripe';
         $moneda = strtoupper($ch['currency'] ?? 'EUR');
         if ($row) {
-            $pdo->prepare("UPDATE pagos SET cliente_id=COALESCE(?,cliente_id), stripe_customer_id=COALESCE(NULLIF(?,''),stripe_customer_id),
+            $pdo->prepare("UPDATE pagos SET cliente_id=COALESCE(?,cliente_id), stripe_customer_id=COALESCE(?,stripe_customer_id),
                                monto=?, moneda=?, estado=?, fecha_pago=?, descripcion=? WHERE id=?")
-                ->execute([$clienteId, $customerId, $monto, $moneda, $estado, $fecha, $desc, $row['id']]);
+                ->execute([$clienteId, self::nuloSiVacio($customerId), $monto, $moneda, $estado, $fecha, $desc, $row['id']]);
         } else {
             $pdo->prepare("INSERT INTO pagos (suscripcion_id,cliente_id,stripe_customer_id,stripe_invoice_id,stripe_payment_intent_id,stripe_charge_id,numero_factura,monto,moneda,estado,fecha_pago,fecha_vencimiento,hosted_invoice_url,invoice_pdf_url,descripcion)
                            VALUES (NULL,?,?,NULL,NULL,?,NULL,?,?,?,?,NULL,NULL,NULL,?)")

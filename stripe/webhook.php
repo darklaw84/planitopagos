@@ -90,10 +90,10 @@ function procesarCheckout(array $s) {
         // Checkout propio: sabemos exactamente qué suscripción local es.
         $pdo->prepare("UPDATE suscripciones SET
                            stripe_subscription_id = ?,
-                           stripe_customer_id = COALESCE(NULLIF(?,''), stripe_customer_id),
+                           stripe_customer_id = COALESCE(?, stripe_customer_id),
                            estado = CASE WHEN ? = 1 AND estado IN ('pendiente','incomplete') THEN 'activa' ELSE estado END
                        WHERE id = ? AND (stripe_subscription_id IS NULL OR stripe_subscription_id = '' OR stripe_subscription_id = ?)")
-            ->execute([$subId, $customerId, $pagado ? 1 : 0, $susId, $subId]);
+            ->execute([$subId, StripeHelper::nuloSiVacio($customerId), $pagado ? 1 : 0, $susId, $subId]);
     } elseif ($subId !== '') {
         // Payment Link antiguo (sin metadata): lo resuelve la lógica de suscripciones.
         StripeHelper::guardarSuscripcion(refrescarObjeto('subscription', ['id' => $subId]), ['crear_si_no_existe' => true]);
@@ -109,9 +109,14 @@ function procesarReembolso(array $charge) {
     }
     $chargeId = (string)($charge['id'] ?? '');
     $piId     = StripeHelper::idDe($charge['payment_intent'] ?? '');
-    $pdo->prepare("UPDATE pagos SET estado = 'reembolsado'
-                   WHERE stripe_charge_id = ? OR (? <> '' AND stripe_payment_intent_id = ?)")
-        ->execute([$chargeId, $piId, $piId]);
+    // La condición "hay PaymentIntent" se decide en PHP (comparar ? <> '' en SQL falla con colaciones mezcladas)
+    if ($piId !== '') {
+        $pdo->prepare("UPDATE pagos SET estado = 'reembolsado' WHERE stripe_charge_id = ? OR stripe_payment_intent_id = ?")
+            ->execute([$chargeId, $piId]);
+    } else {
+        $pdo->prepare("UPDATE pagos SET estado = 'reembolsado' WHERE stripe_charge_id = ?")
+            ->execute([$chargeId]);
+    }
 }
 
 // =================================================================

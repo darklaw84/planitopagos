@@ -12,7 +12,18 @@ $(document).ready(function() {
                 data: 'numero_factura',
                 render: d => d ? `<code style="color:#7e57c2;">${d}</code>` : '<span class="text-soft">—</span>'
             },
-            { data: 'cliente_nombre' },
+            {
+                data: 'cliente_nombre',
+                render: (d, t, r) => {
+                    if (t !== 'display') return d;
+                    if (r.cliente_id) return escHtml(d);
+                    // Pago sin cliente: botón para asignarlo
+                    return `<span class="text-warning fw-semibold">⚠️ Sin asignar</span><br>
+                            <button class="btn btn-sm btn-primary-custom mt-1" onclick="asignarPago(${Number(r.id)})" title="Asignar este pago a un cliente">
+                                <i class="fas fa-user-plus me-1"></i>Asignar
+                            </button>`;
+                }
+            },
             { data: 'suscripcion_nombre' },
             { data: 'monto', render: (d, t, r) => `<strong>${parseFloat(d).toFixed(2)} ${r.moneda}</strong>` },
             {
@@ -74,6 +85,62 @@ $(document).ready(function() {
         crearPagoUnico(this);
     });
 });
+
+function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/**
+ * Asignar un pago "Sin asignar" a un cliente.
+ * Si el pago viene de un Customer de Stripe, ese Customer queda vinculado al cliente
+ * (sus otros pagos y los próximos también le llegarán).
+ */
+let clientesParaAsignar = null;
+function asignarPago(pagoId) {
+    const fila = tablaPagos.rows().data().toArray().find(p => Number(p.id) === Number(pagoId)) || {};
+    const cargarClientes = clientesParaAsignar
+        ? Promise.resolve(clientesParaAsignar)
+        : fetch('../ajax/clientes_listar.php').then(r => r.json()).then(res => (clientesParaAsignar = (res.data || []).filter(c => c.activo == 1 || c.activo === undefined)));
+
+    cargarClientes.then(clientes => {
+        if (!clientes.length) { Swal.fire('Sin clientes', 'Primero crea el cliente en la sección Clientes.', 'info'); return; }
+        const opciones = {};
+        clientes.slice().sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es'))
+            .forEach(c => opciones[c.id] = `${c.nombre}${c.email ? ' (' + c.email + ')' : ''}`);
+
+        const detalle = `<div class="text-start small mb-2">
+                <div><strong>Pago:</strong> ${escHtml(fila.suscripcion_nombre || '')}</div>
+                <div><strong>Importe:</strong> ${parseFloat(fila.monto || 0).toFixed(2)} ${escHtml(fila.moneda || '')} · ${escHtml(fila.estado || '')}</div>
+                ${fila.stripe_customer_id ? `<div><strong>Customer Stripe:</strong> <code>${escHtml(fila.stripe_customer_id)}</code><br>
+                    <span class="text-muted">Los demás pagos de este Customer también se asignarán a este cliente.</span></div>` : ''}
+            </div>`;
+
+        Swal.fire({
+            title: 'Asignar pago a un cliente',
+            html: detalle,
+            input: 'select',
+            inputOptions: opciones,
+            inputPlaceholder: '— Selecciona cliente —',
+            showCancelButton: true,
+            confirmButtonText: 'Asignar',
+            cancelButtonText: 'Cancelar',
+            confirmButtonColor: '#7e57c2',
+            inputValidator: v => !v ? 'Selecciona un cliente' : undefined
+        }).then(r => {
+            if (!r.isConfirmed) return;
+            const fd = new FormData();
+            fd.append('pago_id', pagoId);
+            fd.append('cliente_id', r.value);
+            fetch('../ajax/pago_asignar.php', { method: 'POST', body: fd })
+                .then(x => x.json())
+                .then(res => {
+                    Swal.fire({ icon: res.success ? 'success' : 'error', title: res.success ? 'Asignado' : 'No se pudo asignar', text: res.message });
+                    if (res.success) tablaPagos.ajax.reload(null, false);
+                })
+                .catch(err => Swal.fire('Error', err.toString(), 'error'));
+        });
+    }).catch(err => Swal.fire('Error', 'No se pudo cargar la lista de clientes: ' + err, 'error'));
+}
 
 function crearPagoUnico(form) {
     const fd = new FormData(form);

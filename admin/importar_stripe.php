@@ -69,4 +69,4 @@ include '../includes/sidebar_admin.php';
 </div>
 
 <?php include '../includes/footer.php'; ?>
-<script src="../assets/js/admin_importar_stripe.js"></script>
+<script src="../assets/js/admin_importar_stripe.js?v=<?php echo @filemtime(__DIR__ . '/../assets/js/admin_importar_stripe.js'); ?>"></script>
