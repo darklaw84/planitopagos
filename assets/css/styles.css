@@ -1,0 +1,504 @@
+/* ===========================================
+   SISTEMA DE GESTIÓN DE PAGOS - ESTILOS
+   Paleta de colores pasteles
+   =========================================== */
+
+:root {
+    /* Paleta pastel */
+    --pastel-rosa:      #FFD6E0;
+    --pastel-rosa-dark: #FFA8BD;
+    --pastel-lila:      #E0C3FC;
+    --pastel-lila-dark: #B399E8;
+    --pastel-azul:      #C7E8FB;
+    --pastel-azul-dark: #8FCCE8;
+    --pastel-verde:     #C8F0D1;
+    --pastel-verde-dark:#86D29C;
+    --pastel-amarillo:  #FFF3C4;
+    --pastel-naranja:   #FFD8B5;
+    --pastel-melocoton: #FFC9B5;
+
+    /* Colores principales */
+    --color-primary:    #B399E8;     /* lila */
+    --color-primary-h:  #9B7DDC;
+    --color-secondary:  #8FCCE8;     /* azul claro */
+    --color-success:    #86D29C;     /* verde menta */
+    --color-warning:    #FFD18C;     /* naranja suave */
+    --color-danger:     #FF9AAA;     /* rosa coral */
+    --color-info:       #A3D8F4;
+
+    --color-text:       #4A4458;
+    --color-text-soft:  #7A7088;
+    --color-bg:         #FAF7FF;     /* lavanda muy clara */
+    --color-card:       #FFFFFF;
+    --color-border:     #ECE6F5;
+
+    --radius:    14px;
+    --radius-sm: 10px;
+    --shadow:    0 4px 14px rgba(155, 125, 220, 0.10);
+    --shadow-hover: 0 8px 24px rgba(155, 125, 220, 0.18);
+}
+
+/* ===========================================
+   BASE
+   =========================================== */
+* {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #FAF7FF 0%, #F5F0FF 50%, #FFF0F5 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    color: var(--color-text);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+/* ===========================================
+   NAVBAR
+   =========================================== */
+.navbar-custom {
+    background: linear-gradient(135deg, var(--pastel-lila) 0%, var(--pastel-rosa) 100%);
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.navbar-custom .navbar-brand {
+    color: var(--color-text) !important;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.navbar-custom .nav-link {
+    color: var(--color-text) !important;
+    font-weight: 500;
+    padding: 8px 16px !important;
+    border-radius: var(--radius-sm);
+    margin: 0 4px;
+    transition: all 0.25s ease;
+}
+
+.navbar-custom .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.55);
+    transform: translateY(-1px);
+}
+
+.navbar-custom .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.85);
+    color: var(--color-primary-h) !important;
+    font-weight: 600;
+}
+
+.user-link {
+    background-color: rgba(255, 255, 255, 0.45);
+}
+
+/* ===========================================
+   CONTENEDORES
+   =========================================== */
+.main-content {
+    padding: 30px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.page-header h1 {
+    font-size: 1.8rem;
+    margin: 0;
+}
+
+.page-header h1 i {
+    color: var(--color-primary);
+    margin-right: 10px;
+}
+
+/* ===========================================
+   CARDS
+   =========================================== */
+.card-custom {
+    background: var(--color-card);
+    border-radius: var(--radius);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    margin-bottom: 24px;
+    transition: box-shadow 0.25s ease;
+}
+
+.card-custom:hover {
+    box-shadow: var(--shadow-hover);
+}
+
+.card-header-custom {
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.card-header-custom h3 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+/* Tarjetas de estadísticas */
+.stat-card {
+    background: var(--color-card);
+    border-radius: var(--radius);
+    padding: 22px;
+    border-left: 5px solid var(--color-primary);
+    box-shadow: var(--shadow);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    height: 100%;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+}
+
+.stat-card .stat-label {
+    color: var(--color-text-soft);
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+}
+
+.stat-card .stat-value {
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 4px;
+}
+
+.stat-card .stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+}
+
+.stat-card.rosa  { border-left-color: var(--pastel-rosa-dark); }
+.stat-card.rosa  .stat-icon { background: var(--pastel-rosa); color: var(--pastel-rosa-dark); }
+
+.stat-card.lila  { border-left-color: var(--pastel-lila-dark); }
+.stat-card.lila  .stat-icon { background: var(--pastel-lila); color: var(--pastel-lila-dark); }
+
+.stat-card.azul  { border-left-color: var(--pastel-azul-dark); }
+.stat-card.azul  .stat-icon { background: var(--pastel-azul); color: var(--pastel-azul-dark); }
+
+.stat-card.verde { border-left-color: var(--pastel-verde-dark); }
+.stat-card.verde .stat-icon { background: var(--pastel-verde); color: var(--pastel-verde-dark); }
+
+/* ===========================================
+   BOTONES
+   =========================================== */
+.btn {
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+    padding: 8px 18px;
+    transition: all 0.25s ease;
+    border: none;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn-primary-custom {
+    background: linear-gradient(135deg, var(--pastel-lila-dark), var(--color-primary-h));
+    color: white;
+}
+.btn-primary-custom:hover {
+    background: linear-gradient(135deg, var(--color-primary-h), #8264D0);
+    color: white;
+}
+
+.btn-success-custom {
+    background: linear-gradient(135deg, var(--pastel-verde-dark), #6FC089);
+    color: white;
+}
+.btn-success-custom:hover {
+    background: linear-gradient(135deg, #6FC089, #5BAE78);
+    color: white;
+}
+
+.btn-danger-custom {
+    background: linear-gradient(135deg, var(--color-danger), #FF7E94);
+    color: white;
+}
+.btn-danger-custom:hover {
+    background: linear-gradient(135deg, #FF7E94, #FF6A82);
+    color: white;
+}
+
+.btn-warning-custom {
+    background: linear-gradient(135deg, var(--color-warning), #FFB870);
+    color: white;
+}
+
+.btn-info-custom {
+    background: linear-gradient(135deg, var(--pastel-azul-dark), #7BB8DB);
+    color: white;
+}
+
+.btn-light-custom {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+}
+.btn-light-custom:hover {
+    background-color: #F0EAFB;
+}
+
+.btn-icon {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+}
+
+/* ===========================================
+   FORMULARIOS
+   =========================================== */
+.form-control,
+.form-select {
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    padding: 10px 14px;
+    background-color: #FBFAFE;
+    transition: all 0.2s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 0.18rem rgba(179, 153, 232, 0.18);
+    background-color: #FFFFFF;
+}
+
+.form-label {
+    font-weight: 500;
+    color: var(--color-text);
+    margin-bottom: 6px;
+}
+
+/* ===========================================
+   TABLAS / DATATABLES
+   =========================================== */
+table.dataTable {
+    border-collapse: separate !important;
+    border-spacing: 0;
+    width: 100% !important;
+}
+
+table.dataTable thead th {
+    background-color: var(--pastel-lila) !important;
+    color: var(--color-text) !important;
+    font-weight: 600;
+    border: none !important;
+    padding: 14px 12px !important;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+table.dataTable tbody tr {
+    transition: background 0.15s;
+}
+
+table.dataTable tbody tr:hover {
+    background-color: #FAF5FF !important;
+}
+
+table.dataTable tbody td {
+    padding: 12px !important;
+    border-bottom: 1px solid var(--color-border) !important;
+    vertical-align: middle;
+}
+
+.dataTables_wrapper .dataTables_filter input,
+.dataTables_wrapper .dataTables_length select {
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    padding: 6px 12px;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.current {
+    background: var(--color-primary) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: var(--radius-sm) !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+    background: var(--pastel-lila) !important;
+    color: var(--color-text) !important;
+    border-radius: var(--radius-sm) !important;
+}
+
+/* ===========================================
+   BADGES / ESTADOS
+   =========================================== */
+.badge-estado {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    display: inline-block;
+}
+.badge-pagado     { background-color: var(--pastel-verde);    color: #2F7745; }
+.badge-pendiente  { background-color: var(--pastel-amarillo); color: #8A6E10; }
+.badge-fallido    { background-color: var(--pastel-rosa);     color: #A6304B; }
+.badge-cancelada  { background-color: #E8E4F0;                color: #685F7A; }
+.badge-cancelado  { background-color: #E8E4F0;                color: #685F7A; }
+.badge-activa     { background-color: var(--pastel-verde);    color: #2F7745; }
+.badge-vencido    { background-color: #FFC9B5;                color: #A0431A; }
+.badge-reembolsado{ background-color: var(--pastel-azul);     color: #1F5F84; }
+.badge-pausada    { background-color: var(--pastel-amarillo); color: #8A6E10; }
+.badge-incomplete { background-color: var(--pastel-naranja);  color: #8A4A1A; }
+.badge-admin      { background-color: var(--pastel-lila);     color: #5D3A99; }
+.badge-cliente    { background-color: var(--pastel-azul);     color: #1F5F84; }
+.badge-inactivo   { background-color: #E8E4F0;                color: #685F7A; }
+
+/* ===========================================
+   MODALES
+   =========================================== */
+.modal-content {
+    border-radius: var(--radius);
+    border: none;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+}
+
+.modal-header {
+    background: linear-gradient(135deg, var(--pastel-lila), var(--pastel-rosa));
+    border: none;
+    border-top-left-radius: var(--radius);
+    border-top-right-radius: var(--radius);
+}
+
+.modal-header .modal-title {
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.modal-header .btn-close {
+    filter: brightness(0.6);
+}
+
+/* ===========================================
+   LOGIN PAGE
+   =========================================== */
+.login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #FFD6E0 0%, #E0C3FC 50%, #C7E8FB 100%);
+    padding: 20px;
+}
+
+.login-card {
+    background: white;
+    border-radius: 20px;
+    padding: 45px 40px;
+    box-shadow: 0 20px 60px rgba(155, 125, 220, 0.25);
+    max-width: 420px;
+    width: 100%;
+}
+
+.login-card .login-icon {
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, var(--pastel-lila), var(--pastel-rosa));
+    border-radius: 20px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.9rem;
+}
+
+.login-card .login-logo {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.login-card .login-logo img {
+    max-width: 200px;
+    max-height: 80px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+.navbar-brand .brand-logo {
+    height: 32px;
+    width: auto;
+    margin-right: 10px;
+    vertical-align: middle;
+}
+
+.login-card h2 {
+    text-align: center;
+    margin-bottom: 8px;
+    font-size: 1.6rem;
+}
+
+.login-card .login-subtitle {
+    text-align: center;
+    color: var(--color-text-soft);
+    margin-bottom: 30px;
+}
+
+/* ===========================================
+   UTILIDADES
+   =========================================== */
+.text-primary-custom   { color: var(--color-primary-h) !important; }
+.text-soft             { color: var(--color-text-soft) !important; }
+.bg-pastel-lila        { background-color: var(--pastel-lila) !important; }
+.bg-pastel-rosa        { background-color: var(--pastel-rosa) !important; }
+.bg-pastel-azul        { background-color: var(--pastel-azul) !important; }
+.bg-pastel-verde       { background-color: var(--pastel-verde) !important; }
+
+.divider {
+    height: 1px;
+    background: var(--color-border);
+    margin: 18px 0;
+}
+
+/* Scrollbar bonito */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--color-bg); }
+::-webkit-scrollbar-thumb { background: var(--pastel-lila); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--pastel-lila-dark); }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .main-content { padding: 18px; }
+    .page-header h1 { font-size: 1.4rem; }
+    .stat-card .stat-value { font-size: 1.5rem; }
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 100" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <title>Plan-ito</title>
+    <defs>
+        <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#b39ddb"/>
+            <stop offset="60%" stop-color="#9575cd"/>
+            <stop offset="100%" stop-color="#7e57c2"/>
+        </linearGradient>
+    </defs>
+    <rect x="4" y="4" width="312" height="92" rx="46" fill="url(#g)"/>
+    <circle cx="48" cy="50" r="20" fill="white" fill-opacity="0.92"/>
+    <path d="M40 51 L46 57 L57 45" stroke="#7e57c2" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="190" y="63" text-anchor="middle" font-size="38" font-weight="700" fill="white" letter-spacing="-1">Plan-ito</text>
+</svg>

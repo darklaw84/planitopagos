@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 140" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <title>Plan-ito</title>
+    <text x="260" y="92" text-anchor="middle" font-size="68" font-weight="700" letter-spacing="-2">
+        <tspan fill="#4a3268">Plan</tspan><tspan fill="#b39ddb">·</tspan><tspan fill="#7e57c2">ito</tspan>
+    </text>
+    <circle cx="398" cy="68" r="14" fill="#7ed3a8"/>
+    <path d="M391 69 L396 74 L406 63" stroke="white" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

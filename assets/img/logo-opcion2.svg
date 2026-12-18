@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 100" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <title>Plan-ito</title>
+    <g transform="translate(8, 14)">
+        <rect x="0" y="0" width="32" height="32" rx="6" fill="#b39ddb"/>
+        <rect x="40" y="0" width="32" height="32" rx="6" fill="#FFD6E0"/>
+        <rect x="0" y="40" width="32" height="32" rx="6" fill="#C8F0D1"/>
+        <rect x="40" y="40" width="32" height="32" rx="6" fill="#7e57c2"/>
+    </g>
+    <text x="100" y="72" font-size="60" font-weight="700" fill="#4a3268" letter-spacing="-2">Plan-ito</text>
+</svg>

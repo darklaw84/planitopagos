@@ -1,0 +1,21 @@
+CORRECCION: ASIGNACION DE SUSCRIPCIONES STRIPE
+
+Reemplazar estos archivos conservando las mismas rutas:
+- admin/stripe_asignaciones.php
+- ajax/stripe_objetos_listar.php
+- ajax/stripe_importar_asignar.php
+- ajax/stripe_multi_sincronizar.php
+- assets/js/admin_stripe_asignaciones.js
+- stripe/stripe_helper.php
+- includes/sidebar_admin.php
+
+NO REQUIERE SQL.
+
+Flujo:
+1. Entrar en Asignar Stripe.
+2. Localizar la suscripcion por producto, importe e historial.
+3. Pulsar Ver historial para confirmar sus pagos.
+4. Elegir cliente local y pulsar Asignar e importar historial.
+5. Ir a Pagos por cliente y seleccionar ese cliente.
+
+La sincronizacion global conserva las asignaciones manuales existentes.
